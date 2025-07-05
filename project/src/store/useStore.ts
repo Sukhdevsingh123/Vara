@@ -262,7 +262,7 @@ export const useStore = create<StoreState>((set, get) => ({
       alert('❌ Deposit failed: ' + err.message);
     }
   },
-
+//borrow is not working due to contract internal problem
   borrow: async () => {
     const { walletAddress, program } = get();
     if (!walletAddress || !program) return alert('❌ Wallet or contract not ready');

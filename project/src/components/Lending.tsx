@@ -29,7 +29,7 @@ const Lending = () => {
   const [selectedAsset, setSelectedAsset] = useState('USDC');
   const [amount, setAmount] = useState('');
   const [useAsCollateral, setUseAsCollateral] = useState(true);
-  const [activeTab, setActiveTab] = useState('supply');
+  const [activeTab, setActiveTab] = useState('lending');
 
 
 
@@ -232,7 +232,7 @@ const { lend, account, connectWallet, program, loading, txStatus, userInfo, fetc
           <h3 className="text-xl font-semibold text-white">Markets</h3>
           <div className="flex items-center space-x-2 text-gray-400">
             <Info className="h-4 w-4" />
-            <span className="text-sm">Click on assets to supply or borrow</span>
+            <span className="text-sm">Click on assets to Lending or borrowing</span>
           </div>
         </div>
 
@@ -241,7 +241,7 @@ const { lend, account, connectWallet, program, loading, txStatus, userInfo, fetc
             <thead>
               <tr className="border-b border-gray-700">
                 <th className="text-left text-gray-400 py-3 font-medium">Asset</th>
-                <th className="text-right text-gray-400 py-3 font-medium">Supply APY</th>
+                <th className="text-right text-gray-400 py-3 font-medium">Lending APY</th>
                 <th className="text-right text-gray-400 py-3 font-medium">Borrow APY</th>
                 <th className="text-right text-gray-400 py-3 font-medium">Utilization</th>
                 <th className="text-right text-gray-400 py-3 font-medium">Liquidity</th>
@@ -291,14 +291,14 @@ const { lend, account, connectWallet, program, loading, txStatus, userInfo, fetc
                       <button
                         onClick={() => {
                           setSelectedAsset(market.symbol);
-                          console.log("Market Supply",market.symbol)
-                          setActiveTab('supply');
-                          setActiveModal('supply');
+                          console.log("Market lending",market.symbol)
+                          setActiveTab('lending');
+                          setActiveModal('lending');
                         }}
                        
                         className="bg-success hover:bg-success/80 text-white px-3 py-1 rounded-lg text-sm transition-colors"
                       >
-                        Supply
+                        Lending
                       </button>
                       <button
                         onClick={() => {
@@ -321,7 +321,7 @@ const { lend, account, connectWallet, program, loading, txStatus, userInfo, fetc
 
       {/* My Positions */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Supply Positions */}
+        {/* lending Positions */}
         <motion.div
           initial={{ opacity: 0, x: -20 }}
           animate={{ opacity: 1, x: 0 }}
@@ -384,8 +384,8 @@ const { lend, account, connectWallet, program, loading, txStatus, userInfo, fetc
                       <button
                         onClick={() => {
                           setSelectedAsset(position.symbol);
-                          setActiveTab('supply');
-                          setActiveModal('supply');
+                          setActiveTab('lending');
+                          setActiveModal('lending');
                         }}
                         className="bg-success hover:bg-success/80 text-white px-3 py-1 rounded text-sm transition-colors"
                       >
@@ -520,27 +520,27 @@ const { lend, account, connectWallet, program, loading, txStatus, userInfo, fetc
         </motion.div>
       </div>
 
-      {/* Supply/Withdraw Modal */}
+      {/* lending/Withdraw Modal */}
       <Modal
-        isOpen={activeModal === 'supply' || activeModal === 'withdraw'}
+        isOpen={activeModal === 'lending' || activeModal === 'withdraw'}
         onClose={() => setActiveModal(null)}
-        title={`${activeModal === 'supply' ? 'Supply' : 'Withdraw'} ${selectedAsset}`}
+        title={`${activeModal === 'lending' ? 'lending' : 'Withdraw'} ${selectedAsset}`}
       >
         <div className="space-y-4">
           <div className="flex space-x-1 mb-4">
             <button
               onClick={() => 
-                setActiveTab('supply')
+                setActiveTab('lending')
                 // console.log("clicked")
               }
               
               className={`flex-1 py-2 px-4 rounded-lg font-medium transition-colors ${
-                activeTab === 'supply'
+                activeTab === 'lending'
                   ? 'bg-success text-white'
                   : 'bg-gray-700 text-gray-300 hover:bg-gray-600'
               }`}
             >
-              Supply
+              Lending
             </button>
             <button
               onClick={() => setActiveTab('withdraw')}
@@ -574,7 +574,7 @@ const { lend, account, connectWallet, program, loading, txStatus, userInfo, fetc
             </p>
           </div>
 
-          {activeTab === 'supply' && (
+          {activeTab === 'lending' && (
             <div className="flex items-center justify-between">
               <div>
                 <h4 className="text-white font-medium">Use as collateral</h4>
@@ -599,7 +599,7 @@ const { lend, account, connectWallet, program, loading, txStatus, userInfo, fetc
 
           <div className="bg-gray-800/30 rounded-lg p-4">
             <div className="flex justify-between items-center mb-2">
-              <span className="text-gray-300">Supply APY</span>
+              <span className="text-gray-300">Lending APY</span>
               <span className="text-success font-medium">
                 {markets.find(m => m.symbol === selectedAsset)?.supplyAPY.toFixed(2)}%
               </span>
@@ -615,7 +615,7 @@ const { lend, account, connectWallet, program, loading, txStatus, userInfo, fetc
           <button 
      onClick={async () => {
    const amt = parseFloat(amount);
-   if (activeTab === 'supply') {
+   if (activeTab === 'lending') {
     if (!Number.isFinite(amt) || amt <= 0) {
       alert('❌ Enter a valid amount greater than 0');
       return;
@@ -633,7 +633,7 @@ const { lend, account, connectWallet, program, loading, txStatus, userInfo, fetc
 }}
 
           className="w-full bg-gradient-to-r from-success to-emerald-600 hover:from-success/80 hover:to-emerald-700 text-white py-3 rounded-lg font-medium transition-all duration-300 transform hover:scale-105">
-            {activeTab === 'supply' ? 'Supply' : 'Withdraw'} {selectedAsset}
+            {activeTab === 'lending' ? 'lending' : 'Withdraw'} {selectedAsset}
             
           </button>
         </div>
