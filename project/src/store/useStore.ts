@@ -1,188 +1,37 @@
-
-// import { create } from 'zustand';
-// import { GearApi } from '@gear-js/api';
-// import { web3Enable, web3Accounts, web3FromSource } from '@polkadot/extension-dapp';
-// import { u8aToHex } from '@polkadot/util';
-// import { decodeAddress } from '@polkadot/util-crypto';
-// import { SailsProgram } from '../contracts/lending/lib';
-
-// const PROGRAM_ID = '0x0a2d887c3c27d11784e55c777a789bd4a38379480af5b6d180a7629849922ded';
-// const NODE_ENDPOINT = 'wss://testnet.vara.network';
-
-// type StoreState = {
-//   // Theme / UI
-//   theme: 'light' | 'dark';
-//   setTheme: (theme: 'light' | 'dark') => void;
-
-//   sidebarCollapsed: boolean;
-//   setSidebarCollapsed: (collapsed: boolean) => void;
-
-//   selectedNetwork: string;
-//   setSelectedNetwork: (network: string) => void;
-
-//   pendingTransactions: any[];
-//   setPendingTransactions: (txs: any[]) => void;
-
-//   // Wallet & Contract
-//   isWalletConnected: boolean;
-//   walletAddress: string | null;
-//   connectWallet: () => Promise<void>;
-//   disconnectWallet: () => void;
-
-//   program: SailsProgram | null;
-//   loading: boolean;
-
-//   txStatus: string;
-//   userInfo: any;
-
-//   lend: (amount: number) => Promise<void>;
-//   fetchUserInfo: () => Promise<void>;
-// };
-
-// export const useStore = create<StoreState>((set, get) => ({
-//   // Theme / UI
-//   theme: 'dark',
-//   setTheme: (theme) => set({ theme }),
-//   sidebarCollapsed: false,
-//   setSidebarCollapsed: (collapsed) => set({ sidebarCollapsed: collapsed }),
-//   selectedNetwork: 'arbitrum',
-//   setSelectedNetwork: (network) => set({ selectedNetwork: network }),
-//   pendingTransactions: [],
-//   setPendingTransactions: (txs) => set({ pendingTransactions: txs }),
-
-//   // Wallet & Contract
-//   isWalletConnected: false,
-//   walletAddress: null,
-//   program: null,
-//   loading: true,
-//   txStatus: '',
-//   userInfo: null,
-
-//   connectWallet: async () => {
-//     const extensions = await web3Enable('vara-app');
-//     if (!extensions.length) {
-//       alert('❌ Polkadot.js extension not found');
-//       return;
-//     }
-//     const accounts = await web3Accounts();
-//     if (accounts.length > 0) {
-//       const address = accounts[0].address;
-//       set({ isWalletConnected: true, walletAddress: address });
-//     }
-//   },
-
-//   disconnectWallet: () => {
-//     set({
-//       isWalletConnected: false,
-//       walletAddress: null,
-//       userInfo: null,
-//       txStatus: '',
-//     });
-//   },
-
-//   lend: async (amount: number) => {
-//     const { walletAddress, program } = get();
-//     if (!walletAddress || !program) {
-//       alert('❌ Wallet or contract not ready');
-//       return;
-//     }
-
-//     const value = BigInt(Math.floor(amount * 1e12));
-//     const injector = await web3FromSource('polkadot-js'); // fallback signer source
-
-//     try {
-//       const tx = program.lendingService.lend();
-//       tx.withAccount(walletAddress, { signer: injector.signer });
-//       tx.withValue(value);
-//       await tx.calculateGas(true, 10);
-//       const { msgId, blockHash, response, isFinalized } = await tx.signAndSend();
-
-//       set({ txStatus: `✅ Tx sent: ${msgId}` });
-//       console.log(`✅ Tx sent. Msg ID: ${msgId}, Block: ${blockHash}`);
-
-//       const finalized = await isFinalized;
-//       console.log('⛓️ Finalized:', finalized);
-
-//       const result = await response();
-//       console.log('🎉 Lend result:', result.toHuman());
-
-//       alert('✅ Lend successful!');
-//     } catch (err: any) {
-//       console.error('❌ Lend failed:', err);
-//       alert('❌ Transaction failed: ' + err.message);
-//     }
-//   },
-
-//   fetchUserInfo: async () => {
-//     const { walletAddress, program } = get();
-//     if (!walletAddress || !program) {
-//       alert('❌ Wallet or contract not ready');
-//       return;
-//     }
-
-//     try {
-//       const actorId = u8aToHex(decodeAddress(walletAddress));
-//       const result = await program.lendingService.getUserInfo(actorId);
-//       set({ userInfo: result });
-//     } catch (err) {
-//       console.error('❌ Fetch user info failed:', err);
-//       alert('❌ Could not fetch user info');
-//     }
-//   },
-// }));
-
-// // Automatically load contract on first import
-// (async () => {
-//   const api = await GearApi.create({ providerAddress: NODE_ENDPOINT });
-//   const programInstance = new SailsProgram(api, PROGRAM_ID);
-//   useStore.setState({ program: programInstance, loading: false });
-// })();
-
-
-
-
-
-
-
-
-
 import { create } from 'zustand';
 import { GearApi } from '@gear-js/api';
 import { web3Enable, web3Accounts, web3FromSource } from '@polkadot/extension-dapp';
 import { decodeAddress } from '@polkadot/util-crypto';
 import { u8aToHex } from '@polkadot/util';
 import { SailsProgram } from '../contracts/lending/lib';
+import toast from 'react-hot-toast';
 
 const PROGRAM_ID = '0x0a2d887c3c27d11784e55c777a789bd4a38379480af5b6d180a7629849922ded';
 const NODE_ENDPOINT = 'wss://testnet.vara.network';
 
 type StoreState = {
-  // UI
   theme: 'light' | 'dark';
   sidebarCollapsed: boolean;
   selectedNetwork: string;
   pendingTransactions: any[];
 
-  // Wallet & Contract
   isWalletConnected: boolean;
   walletAddress: string | null;
+  walletSource: string | null;
   program: SailsProgram | null;
   loading: boolean;
   txStatus: string;
   userInfo: any;
 
-  // UI setters
   setTheme: (theme: 'light' | 'dark') => void;
   setSidebarCollapsed: (collapsed: boolean) => void;
   setSelectedNetwork: (network: string) => void;
   setPendingTransactions: (txs: any[]) => void;
   setTxStatus: (status: string) => void;
 
-  // Wallet functions
   connectWallet: () => Promise<void>;
   disconnectWallet: () => void;
 
-  // Contract functions
   lend: (amount: number) => Promise<void>;
   depositCollateral: (amount: number) => Promise<void>;
   borrow: (amount: number) => Promise<void>;
@@ -194,13 +43,13 @@ type StoreState = {
 };
 
 export const useStore = create<StoreState>((set, get) => ({
-  // UI state
   theme: 'dark',
   sidebarCollapsed: false,
   selectedNetwork: 'arbitrum',
   pendingTransactions: [],
   isWalletConnected: false,
   walletAddress: null,
+  walletSource: null,
   program: null,
   loading: true,
   txStatus: '',
@@ -214,46 +63,86 @@ export const useStore = create<StoreState>((set, get) => ({
 
   connectWallet: async () => {
     const extensions = await web3Enable('vara-app');
-    if (!extensions.length) return alert('❌ Polkadot.js extension not found');
+    if (!extensions.length) return alert('❌ No Polkadot wallet extension found');
+
     const accounts = await web3Accounts();
-    if (accounts.length > 0) {
-      set({ isWalletConnected: true, walletAddress: accounts[0].address });
-    }
+    if (!accounts.length) return alert('❌ No accounts found in extension');
+
+    const address = accounts[0].address;
+    const source = accounts[0].meta.source;
+
+    set({ isWalletConnected: true, walletAddress: address, walletSource: source });
   },
 
   disconnectWallet: () => {
-    set({ isWalletConnected: false, walletAddress: null, userInfo: null, txStatus: '' });
+    set({
+      isWalletConnected: false,
+      walletAddress: null,
+      walletSource: null,
+      userInfo: null,
+      txStatus: '',
+    });
   },
 
   lend: async (amount) => {
-    const { walletAddress, program } = get();
-    if (!walletAddress || !program) return alert('❌ Wallet or contract not ready');
+    const { walletAddress, walletSource, program } = get();
+    if (!walletAddress || !walletSource || !program) {
+      toast.error('❌ Wallet or contract not ready');
+      return;
+    }
+
     const value = BigInt(Math.floor(amount * 1e12));
-    const injector = await web3FromSource('polkadot-js');
+    const injector = await web3FromSource(walletSource);
+
     try {
-      const tx = program.lendingService.lend().withAccount(walletAddress, { signer: injector.signer }).withValue(value);
+      const tx = program.lendingService.lend()
+        .withAccount(walletAddress, { signer: injector.signer })
+        .withValue(value);
+
       await tx.calculateGas(true, 10);
       const { msgId, response, isFinalized } = await tx.signAndSend();
-      set({ txStatus: `✅ Lend: ${msgId}` });
+
+      const pendingToast = toast.loading(`Sending Lend Tx: ${msgId.slice(0, 6)}...`);
+
+      set({ txStatus: `Lend Tx: ${msgId}` });
+      console.log(`Transaction sent: ${msgId}`);
+
       await isFinalized;
       const result = await response();
-      alert('✅ Lend successful!');
+
+      if (result) {
+        console.log('🎉 Lend result:', (result as any).toHuman());
+        toast.success('✅ Lend transaction finalized!');
+      } else {
+        console.warn('⚠️ Lend result was null');
+        toast('✅ Lend finalized, but no result returned.');
+      }
+
+      toast.dismiss(pendingToast);
     } catch (err: any) {
-      console.error(err);
-      alert('❌ Lend failed: ' + err.message);
+      console.error('❌ Lend failed:', err);
+      toast.dismiss();
+      toast.error(`❌ Lend failed: ${err.message}`);
     }
-  },
+  }
+  ,
 
   depositCollateral: async (amount) => {
-    const { walletAddress, program } = get();
-    if (!walletAddress || !program) return alert('❌ Wallet or contract not ready');
+    const { walletAddress, walletSource, program } = get();
+    if (!walletAddress || !walletSource || !program) return alert('❌ Wallet or contract not ready');
+
     const value = BigInt(Math.floor(amount * 1e12));
-    const injector = await web3FromSource('polkadot-js');
+    const injector = await web3FromSource(walletSource);
+
     try {
-      const tx = program.lendingService.depositCollateral().withAccount(walletAddress, { signer: injector.signer }).withValue(value);
+      const tx = program.lendingService.depositCollateral()
+        .withAccount(walletAddress, { signer: injector.signer })
+        .withValue(value);
+
       await tx.calculateGas(true, 10);
       const { msgId, response, isFinalized } = await tx.signAndSend();
-      set({ txStatus: `✅ Collateral deposit: ${msgId}` });
+
+      set({ txStatus: `✅ Collateral Deposit: ${msgId}` });
       await isFinalized;
       const result = await response();
       alert('✅ Collateral deposited!');
@@ -262,34 +151,65 @@ export const useStore = create<StoreState>((set, get) => ({
       alert('❌ Deposit failed: ' + err.message);
     }
   },
-//borrow is not working due to contract internal problem
-  borrow: async () => {
-    const { walletAddress, program } = get();
-    if (!walletAddress || !program) return alert('❌ Wallet or contract not ready');
-    const injector = await web3FromSource('polkadot-js');
+
+  borrow: async (amount) => {
+    const { walletAddress, walletSource, program } = get();
+    if (!walletAddress || !walletSource || !program) {
+      toast.error('❌ Wallet or contract not ready');
+      return;
+    }
+
+    const value = BigInt(Math.floor(amount * 1e12)); // Convert to correct decimal
+    const injector = await web3FromSource(walletSource);
+
     try {
-      const tx = program.lendingService.borrow().withAccount(walletAddress, { signer: injector.signer });
+      const tx = program.lendingService.borrow()
+        .withAccount(walletAddress, { signer: injector.signer })
+        .withValue(value); // If borrow needs value sent
+
       await tx.calculateGas(true, 10);
       const { msgId, response, isFinalized } = await tx.signAndSend();
-      set({ txStatus: `✅ Borrow: ${msgId}` });
+
+      const pendingToast = toast.loading(`Sending Borrow Tx: ${msgId.slice(0, 6)}...`);
+
+      set({ txStatus: `Borrow Tx: ${msgId}` });
+      console.log(`📤 Transaction sent: ${msgId}`);
+
       await isFinalized;
       const result = await response();
-      alert('✅ Borrow successful!');
+
+      if (result) {
+        console.log('🎉 Borrow result:', (result as any).toHuman());
+        toast.success('✅ Borrow transaction finalized!');
+      } else {
+        console.warn('⚠️ Borrow result was null');
+        toast('✅ Borrow finalized, but no result returned.');
+      }
+
+      toast.dismiss(pendingToast);
     } catch (err: any) {
-      console.error(err);
-      alert('❌ Borrow failed: ' + err.message);
+      console.error('❌ Borrow failed:', err);
+      toast.dismiss();
+      toast.error(`❌ Borrow failed: ${err.message}`);
     }
-  },
+  }
+  ,
 
   repay: async (amount) => {
-    const { walletAddress, program } = get();
-    if (!walletAddress || !program) return alert('❌ Wallet or contract not ready');
+    const { walletAddress, walletSource, program } = get();
+    if (!walletAddress || !walletSource || !program) return alert('❌ Wallet or contract not ready');
+
     const value = BigInt(Math.floor(amount * 1e12));
-    const injector = await web3FromSource('polkadot-js');
+    const injector = await web3FromSource(walletSource);
+
     try {
-      const tx = program.lendingService.repay().withAccount(walletAddress, { signer: injector.signer }).withValue(value);
+      const tx = program.lendingService.repay()
+        .withAccount(walletAddress, { signer: injector.signer })
+        .withValue(value);
+
       await tx.calculateGas(true, 10);
       const { msgId, response, isFinalized } = await tx.signAndSend();
+
       set({ txStatus: `✅ Repay: ${msgId}` });
       await isFinalized;
       const result = await response();
@@ -301,14 +221,19 @@ export const useStore = create<StoreState>((set, get) => ({
   },
 
   withdraw: async (amount) => {
-    const { walletAddress, program } = get();
-    if (!walletAddress || !program) return alert('❌ Wallet or contract not ready');
+    const { walletAddress, walletSource, program } = get();
+    if (!walletAddress || !walletSource || !program) return alert('❌ Wallet or contract not ready');
+
     const value = BigInt(Math.floor(amount * 1e12));
-    const injector = await web3FromSource('polkadot-js');
+    const injector = await web3FromSource(walletSource);
+
     try {
-      const tx = program.lendingService.withdraw(value).withAccount(walletAddress, { signer: injector.signer });
+      const tx = program.lendingService.withdraw(value)
+        .withAccount(walletAddress, { signer: injector.signer });
+
       await tx.calculateGas(true, 10);
       const { msgId, response, isFinalized } = await tx.signAndSend();
+
       set({ txStatus: `✅ Withdraw: ${msgId}` });
       await isFinalized;
       const result = await response();
@@ -320,14 +245,19 @@ export const useStore = create<StoreState>((set, get) => ({
   },
 
   withdrawCollateral: async (amount) => {
-    const { walletAddress, program } = get();
-    if (!walletAddress || !program) return alert('❌ Wallet or contract not ready');
+    const { walletAddress, walletSource, program } = get();
+    if (!walletAddress || !walletSource || !program) return alert('❌ Wallet or contract not ready');
+
     const value = BigInt(Math.floor(amount * 1e12));
-    const injector = await web3FromSource('polkadot-js');
+    const injector = await web3FromSource(walletSource);
+
     try {
-      const tx = program.lendingService.withdrawCollateral(value).withAccount(walletAddress, { signer: injector.signer });
+      const tx = program.lendingService.withdrawCollateral(value)
+        .withAccount(walletAddress, { signer: injector.signer });
+
       await tx.calculateGas(true, 10);
       const { msgId, response, isFinalized } = await tx.signAndSend();
+
       set({ txStatus: `✅ Withdraw Collateral: ${msgId}` });
       await isFinalized;
       const result = await response();
@@ -339,14 +269,19 @@ export const useStore = create<StoreState>((set, get) => ({
   },
 
   liquidate: async (target) => {
-    const { walletAddress, program } = get();
-    if (!walletAddress || !program) return alert('❌ Wallet or contract not ready');
+    const { walletAddress, walletSource, program } = get();
+    if (!walletAddress || !walletSource || !program) return alert('❌ Wallet or contract not ready');
+
     const actorId = u8aToHex(decodeAddress(target));
-    const injector = await web3FromSource('polkadot-js');
+    const injector = await web3FromSource(walletSource);
+
     try {
-      const tx = program.lendingService.liquidate(actorId).withAccount(walletAddress, { signer: injector.signer });
+      const tx = program.lendingService.liquidate(actorId)
+        .withAccount(walletAddress, { signer: injector.signer });
+
       await tx.calculateGas(true, 10);
       const { msgId, response, isFinalized } = await tx.signAndSend();
+
       set({ txStatus: `✅ Liquidate: ${msgId}` });
       await isFinalized;
       const result = await response();
@@ -360,6 +295,7 @@ export const useStore = create<StoreState>((set, get) => ({
   fetchUserInfo: async () => {
     const { walletAddress, program } = get();
     if (!walletAddress || !program) return alert('❌ Wallet or contract not ready');
+
     try {
       const actorId = u8aToHex(decodeAddress(walletAddress));
       const result = await program.lendingService.getUserInfo(actorId);
@@ -371,7 +307,7 @@ export const useStore = create<StoreState>((set, get) => ({
   },
 }));
 
-// Auto-initialize program when store is imported
+// Auto-initialize contract
 (async () => {
   try {
     const api = await GearApi.create({ providerAddress: NODE_ENDPOINT });

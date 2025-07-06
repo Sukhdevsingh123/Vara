@@ -1,14 +1,14 @@
-import React, { useState ,useEffect} from 'react';
+import React, { useState, useEffect } from 'react';
 // import { useLending } from '../hooks/useLending';
 import { useStore } from '../store/useStore';
 
 
 import { motion, AnimatePresence } from 'framer-motion';
-import { 
-  PiggyBank, 
-  TrendingUp, 
-  AlertTriangle, 
-  Shield, 
+import {
+  PiggyBank,
+  TrendingUp,
+  AlertTriangle,
+  Shield,
   DollarSign,
   Plus,
   Minus,
@@ -33,14 +33,14 @@ const Lending = () => {
 
 
 
-const { lend, account, connectWallet, program, loading, txStatus, userInfo, fetchUserInfo } = useStore();
+  const { lend, borrow, connectWallet, program, loading, txStatus, userInfo, fetchUserInfo } = useStore();
   // Mock data for markets
   const markets = [
-    { 
-      symbol: 'Vara/Vft', 
-      name: 'USD Coin', 
-      supplyAPY: 6.2, 
-      borrowAPY: 8.5, 
+    {
+      symbol: 'Vara/Vft',
+      name: 'USD Coin',
+      supplyAPY: 6.2,
+      borrowAPY: 8.5,
       utilization: 75.3,
       totalSupply: '125.5M',
       totalBorrow: '94.2M',
@@ -48,11 +48,11 @@ const { lend, account, connectWallet, program, loading, txStatus, userInfo, fetc
       price: 1.00,
       logo: '💵'
     },
-    { 
-      symbol: 'ETH', 
-      name: 'Ethereum', 
-      supplyAPY: 4.8, 
-      borrowAPY: 7.2, 
+    {
+      symbol: 'ETH',
+      name: 'Ethereum',
+      supplyAPY: 4.8,
+      borrowAPY: 7.2,
       utilization: 68.9,
       totalSupply: '45.2K',
       totalBorrow: '31.1K',
@@ -60,11 +60,11 @@ const { lend, account, connectWallet, program, loading, txStatus, userInfo, fetc
       price: 2067.50,
       logo: '⟠'
     },
-    { 
-      symbol: 'USDT', 
-      name: 'Tether', 
-      supplyAPY: 5.9, 
-      borrowAPY: 8.1, 
+    {
+      symbol: 'USDT',
+      name: 'Tether',
+      supplyAPY: 5.9,
+      borrowAPY: 8.1,
       utilization: 82.1,
       totalSupply: '89.7M',
       totalBorrow: '73.6M',
@@ -72,11 +72,11 @@ const { lend, account, connectWallet, program, loading, txStatus, userInfo, fetc
       price: 1.00,
       logo: '₮'
     },
-    { 
-      symbol: 'WBTC', 
-      name: 'Wrapped Bitcoin', 
-      supplyAPY: 3.5, 
-      borrowAPY: 6.8, 
+    {
+      symbol: 'WBTC',
+      name: 'Wrapped Bitcoin',
+      supplyAPY: 3.5,
+      borrowAPY: 6.8,
       utilization: 45.2,
       totalSupply: '1.2K',
       totalBorrow: '542',
@@ -275,7 +275,7 @@ const { lend, account, connectWallet, program, loading, txStatus, userInfo, fetc
                   <td className="py-4 text-right">
                     <div className="flex items-center justify-end space-x-2">
                       <div className="w-16 h-2 bg-gray-700 rounded-full overflow-hidden">
-                        <div 
+                        <div
                           className="h-full bg-gradient-to-r from-blue-500 to-purple-500 rounded-full"
                           style={{ width: `${market.utilization}%` }}
                         />
@@ -291,11 +291,11 @@ const { lend, account, connectWallet, program, loading, txStatus, userInfo, fetc
                       <button
                         onClick={() => {
                           setSelectedAsset(market.symbol);
-                          console.log("Market lending",market.symbol)
+                          console.log("Market lending", market.symbol)
                           setActiveTab('lending');
                           setActiveModal('lending');
                         }}
-                       
+
                         className="bg-success hover:bg-success/80 text-white px-3 py-1 rounded-lg text-sm transition-colors"
                       >
                         Lending
@@ -335,7 +335,7 @@ const { lend, account, connectWallet, program, loading, txStatus, userInfo, fetc
               <p className="text-lg font-bold text-white">$18,770</p>
             </div>
           </div>
-          
+
           <div className="space-y-4">
             {userSupplies.map((position, index) => {
               const market = markets.find(m => m.symbol === position.symbol);
@@ -362,24 +362,22 @@ const { lend, account, connectWallet, program, loading, txStatus, userInfo, fetc
                       <p className="text-gray-400 text-sm">${position.value.toLocaleString()}</p>
                     </div>
                   </div>
-                  
+
                   <div className="flex items-center justify-between">
                     <div className="flex items-center space-x-2">
                       <button
                         onClick={() => setUseAsCollateral(!position.collateralEnabled)}
-                        className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${
-                          position.collateralEnabled ? 'bg-success' : 'bg-gray-600'
-                        }`}
+                        className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${position.collateralEnabled ? 'bg-success' : 'bg-gray-600'
+                          }`}
                       >
                         <span
-                          className={`inline-block h-3 w-3 transform rounded-full bg-white transition-transform ${
-                            position.collateralEnabled ? 'translate-x-5' : 'translate-x-1'
-                          }`}
+                          className={`inline-block h-3 w-3 transform rounded-full bg-white transition-transform ${position.collateralEnabled ? 'translate-x-5' : 'translate-x-1'
+                            }`}
                         />
                       </button>
                       <span className="text-sm text-gray-300">Use as collateral</span>
                     </div>
-                    
+
                     <div className="flex space-x-2">
                       <button
                         onClick={() => {
@@ -433,7 +431,7 @@ const { lend, account, connectWallet, program, loading, txStatus, userInfo, fetc
               </span>
             </div>
             <div className="w-full bg-gray-700 rounded-full h-2 mb-2">
-              <div 
+              <div
                 className={`h-2 rounded-full ${getHealthFactorBg(healthFactor)}`}
                 style={{ width: `${Math.min((healthFactor / 3) * 100, 100)}%` }}
               />
@@ -453,7 +451,7 @@ const { lend, account, connectWallet, program, loading, txStatus, userInfo, fetc
               </span>
             </div>
             <div className="w-full bg-gray-700 rounded-full h-2 mb-2">
-              <div 
+              <div
                 className="h-2 rounded-full bg-gradient-to-r from-blue-500 to-purple-500"
                 style={{ width: `${borrowLimitPercentage}%` }}
               />
@@ -463,7 +461,7 @@ const { lend, account, connectWallet, program, loading, txStatus, userInfo, fetc
               <span>${(borrowLimit - borrowLimitUsed).toLocaleString()} available</span>
             </div>
           </div>
-          
+
           <div className="space-y-4">
             {userBorrows.map((position, index) => {
               const market = markets.find(m => m.symbol === position.symbol);
@@ -490,7 +488,7 @@ const { lend, account, connectWallet, program, loading, txStatus, userInfo, fetc
                       <p className="text-gray-400 text-sm">${position.value.toLocaleString()}</p>
                     </div>
                   </div>
-                  
+
                   <div className="flex justify-end space-x-2">
                     <button
                       onClick={() => {
@@ -529,26 +527,24 @@ const { lend, account, connectWallet, program, loading, txStatus, userInfo, fetc
         <div className="space-y-4">
           <div className="flex space-x-1 mb-4">
             <button
-              onClick={() => 
+              onClick={() =>
                 setActiveTab('lending')
                 // console.log("clicked")
               }
-              
-              className={`flex-1 py-2 px-4 rounded-lg font-medium transition-colors ${
-                activeTab === 'lending'
+
+              className={`flex-1 py-2 px-4 rounded-lg font-medium transition-colors ${activeTab === 'lending'
                   ? 'bg-success text-white'
                   : 'bg-gray-700 text-gray-300 hover:bg-gray-600'
-              }`}
+                }`}
             >
               Lending
             </button>
             <button
               onClick={() => setActiveTab('withdraw')}
-              className={`flex-1 py-2 px-4 rounded-lg font-medium transition-colors ${
-                activeTab === 'withdraw'
+              className={`flex-1 py-2 px-4 rounded-lg font-medium transition-colors ${activeTab === 'withdraw'
                   ? 'bg-gray-600 text-white'
                   : 'bg-gray-700 text-gray-300 hover:bg-gray-600'
-              }`}
+                }`}
             >
               Withdraw
             </button>
@@ -584,14 +580,12 @@ const { lend, account, connectWallet, program, loading, txStatus, userInfo, fetc
                 onClick={() =>
                   setUseAsCollateral(!useAsCollateral)
                 }
-                className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-                  useAsCollateral ? 'bg-success' : 'bg-gray-600'
-                }`}
+                className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${useAsCollateral ? 'bg-success' : 'bg-gray-600'
+                  }`}
               >
                 <span
-                  className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                    useAsCollateral ? 'translate-x-6' : 'translate-x-1'
-                  }`}
+                  className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${useAsCollateral ? 'translate-x-6' : 'translate-x-1'
+                    }`}
                 />
               </button>
             </div>
@@ -612,29 +606,29 @@ const { lend, account, connectWallet, program, loading, txStatus, userInfo, fetc
             </div>
           </div>
 
-          <button 
-     onClick={async () => {
-   const amt = parseFloat(amount);
-   if (activeTab === 'lending') {
-    if (!Number.isFinite(amt) || amt <= 0) {
-      alert('❌ Enter a valid amount greater than 0');
-      return;
-    }
-    try {
-      await lend(amt);
-      setActiveModal(null);
-      setAmount(''); // reset field
-    } catch (e) {
-      console.error('Lend failed:', e);
-    }
-  } else {
-    alert('Withdraw logic not implemented yet');
-  }
-}}
+          <button
+            onClick={async () => {
+              const amt = parseFloat(amount);
+              if (activeTab === 'lending') {
+                if (!Number.isFinite(amt) || amt <= 0) {
+                  alert('❌ Enter a valid amount greater than 0');
+                  return;
+                }
+                try {
+                  await lend(amt);
+                  setActiveModal(null);
+                  setAmount(''); // reset field
+                } catch (e) {
+                  console.error('Lend failed:', e);
+                }
+              } else {
+                alert('Withdraw logic not implemented yet');
+              }
+            }}
 
-          className="w-full bg-gradient-to-r from-success to-emerald-600 hover:from-success/80 hover:to-emerald-700 text-white py-3 rounded-lg font-medium transition-all duration-300 transform hover:scale-105">
+            className="w-full bg-gradient-to-r from-success to-emerald-600 hover:from-success/80 hover:to-emerald-700 text-white py-3 rounded-lg font-medium transition-all duration-300 transform hover:scale-105">
             {activeTab === 'lending' ? 'lending' : 'Withdraw'} {selectedAsset}
-            
+
           </button>
         </div>
       </Modal>
@@ -649,21 +643,19 @@ const { lend, account, connectWallet, program, loading, txStatus, userInfo, fetc
           <div className="flex space-x-1 mb-4">
             <button
               onClick={() => setActiveTab('borrow')}
-              className={`flex-1 py-2 px-4 rounded-lg font-medium transition-colors ${
-                activeTab === 'borrow'
+              className={`flex-1 py-2 px-4 rounded-lg font-medium transition-colors ${activeTab === 'borrow'
                   ? 'bg-red-600 text-white'
                   : 'bg-gray-700 text-gray-300 hover:bg-gray-600'
-              }`}
+                }`}
             >
               Borrow
             </button>
             <button
               onClick={() => setActiveTab('repay')}
-              className={`flex-1 py-2 px-4 rounded-lg font-medium transition-colors ${
-                activeTab === 'repay'
+              className={`flex-1 py-2 px-4 rounded-lg font-medium transition-colors ${activeTab === 'repay'
                   ? 'bg-gray-600 text-white'
                   : 'bg-gray-700 text-gray-300 hover:bg-gray-600'
-              }`}
+                }`}
             >
               Repay
             </button>
@@ -685,7 +677,7 @@ const { lend, account, connectWallet, program, loading, txStatus, userInfo, fetc
               </div>
             </div>
             <p className="text-gray-400 text-sm mt-1">
-              {activeTab === 'borrow' ? 'Available to borrow' : 'Borrowed'}: 
+              {activeTab === 'borrow' ? 'Available to borrow' : 'Borrowed'}:
               {activeTab === 'borrow' ? ' $6,425' : ` ${userBorrows.find(b => b.symbol === selectedAsset)?.borrowed || 0} ${selectedAsset}`}
             </p>
           </div>
@@ -717,13 +709,34 @@ const { lend, account, connectWallet, program, loading, txStatus, userInfo, fetc
             </div>
           )}
 
-          <button className={`w-full py-3 rounded-lg font-medium transition-all duration-300 transform hover:scale-105 ${
-            activeTab === 'borrow'
-              ? 'bg-gradient-to-r from-red-600 to-pink-600 hover:from-red-700 hover:to-pink-700 text-white'
-              : 'bg-gradient-to-r from-gray-600 to-gray-700 hover:from-gray-700 hover:to-gray-800 text-white'
-          }`}>
+          <button
+            onClick={async () => {
+              const amt = parseFloat(amount);
+              if (!Number.isFinite(amt) || amt <= 0) {
+                alert('❌ Enter a valid amount greater than 0');
+                return;
+              }
+
+              if (activeTab === 'borrow') {
+                try {
+                await borrow(parseFloat(amount));
+                  setActiveModal(null);
+                  setAmount('');
+                } catch (e) {
+                  console.error('❌ Borrow failed:', e);
+                }
+              } else {
+                alert('Repay logic not implemented yet');
+              }
+            }}
+            className={`w-full py-3 rounded-lg font-medium transition-all duration-300 transform hover:scale-105 ${activeTab === 'borrow'
+                ? 'bg-gradient-to-r from-red-600 to-pink-600 hover:from-red-700 hover:to-pink-700 text-white'
+                : 'bg-gradient-to-r from-gray-600 to-gray-700 hover:from-gray-700 hover:to-gray-800 text-white'
+              }`}
+          >
             {activeTab === 'borrow' ? 'Borrow' : 'Repay'} {selectedAsset}
           </button>
+
         </div>
       </Modal>
     </div>

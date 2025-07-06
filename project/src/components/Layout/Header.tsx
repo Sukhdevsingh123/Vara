@@ -7,6 +7,7 @@ import {
   AlertCircle, Clock
 } from 'lucide-react';
 import { useStore } from '../../store/useStore';
+import { web3Enable, web3Accounts } from '@polkadot/extension-dapp';
 
 interface HeaderProps {
   activeSection: string;
@@ -46,6 +47,7 @@ const Header: React.FC<HeaderProps> = ({ activeSection, onExitDApp }) => {
     { id: 2, type: 'pending', message: 'Swap pending', time: '5 min ago' },
     { id: 3, type: 'info', message: 'New governance proposal', time: '1 hr ago' },
   ];
+
 
   const handleConnectWallet = async () => {
     try {
